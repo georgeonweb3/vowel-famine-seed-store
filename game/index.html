@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vowel Famine — Baba Sule's Seed Store, Kano</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">
+      <h1>VOWEL FAMINE</h1>
+      <p id="store-line">Baba Sule's Seed Store &middot; Kano</p>
+    </div>
+    <div id="harvest-box">
+      <div id="harvest-name">Harvest 1 of 6 — First Rains</div>
+      <div id="quota-line">Rows planted: <b id="quota-now">0</b> / <b id="quota-goal">4</b></div>
+    </div>
+    <div id="score-box">
+      <div id="score-label">SCORE</div>
+      <div id="score-value">0</div>
+      <div id="streak-line"></div>
+    </div>
+    <button id="help-btn" type="button" title="How to play">? How to play</button>
+  </header>
+
+  <p id="rule-strip">Vowels cost seed. Long words + rare consonants pay you back. Plant the quota before sunset — empty sacks mean famine.</p>
+
+  <section id="sky-row" aria-label="Sun and field">
+    <div id="sun-wrap">
+      <svg id="sun-arc" viewBox="0 0 260 110" aria-hidden="true">
+        <path d="M 18 102 A 112 78 0 0 1 242 102" fill="none" stroke="#d9b06a" stroke-width="3" stroke-dasharray="5 6"/>
+        <circle id="sun-dot" r="13" fill="#f4b942" stroke="#c97b1e" stroke-width="3"/>
+      </svg>
+      <div id="sun-label">Sun: 9 steps left</div>
+    </div>
+    <div id="field-wrap">
+      <div id="field-title">Your field — plant rows to fill the quota</div>
+      <div id="field"></div>
+    </div>
+    <div id="spoiled-wrap" hidden>
+      <div id="spoiled-letter">E</div>
+      <div id="spoiled-text">E-SACK SPOILED!<br>No E-words this harvest.</div>
+    </div>
+  </section>
+
+  <section id="purse-row" aria-label="Vowel seed sacks">
+    <div id="purse-title">VOWEL SEED SACKS — every vowel in your word spends 1 seed</div>
+    <div id="purse"></div>
+    <div id="earn-banner" hidden></div>
+  </section>
+
+  <section id="draft-row" aria-label="Your word">
+    <div id="draft-label">YOUR WORD</div>
+    <div id="draft"></div>
+    <div id="draft-hint">Tap consonant tiles + vowel sacks, or type. Enter plants.</div>
+    <div id="draft-preview"></div>
+  </section>
+
+  <section id="rack-row" aria-label="Consonant rack">
+    <div id="rack-title">CONSONANT RACK — each tile once per word &middot; 3 tiles redraw after every plant</div>
+    <div id="rack"></div>
+  </section>
+
+  <section id="controls-row">
+    <div id="vowel-buttons" aria-label="Add a vowel"></div>
+    <div id="action-buttons">
+      <button id="back-btn" type="button">&#9003; Back</button>
+      <button id="clear-btn" type="button">Clear</button>
+      <button id="plant-btn" type="button">PLANT &#127793;</button>
+    </div>
+  </section>
+
+  <p id="message" role="status" aria-live="polite"></p>
+  <p id="status-sr" role="status" aria-live="polite"></p>
+</div>
+
+<div id="howto" class="overlay">
+  <div class="panel" id="howto-panel">
+    <h2>VOWEL FAMINE</h2>
+    <p class="panel-sub">Baba Sule's Seed Store, Kano — you are the storekeeper's apprentice.</p>
+    <p class="twist"><b>The twist:</b> vowels are currency. Every vowel in a word you plant spends 1 seed from its sack. A brilliant word bankrupts you if you can't afford its vowels — long words and rare consonants earn seed back.</p>
+    <div class="howto-cols">
+      <div>
+        <h3>How to play</h3>
+        <ul>
+          <li>Build a word of <b>3+ letters</b> with <b>at least 1 vowel</b>. Consonants come from the 10-tile rack (each tile once per word); vowels come from your sacks.</li>
+          <li>The word must be in Baba Sule's word book, and can't repeat this harvest. The draft preview shows the cost before you plant.</li>
+          <li><b>Earn seed back:</b> 5–6 letters earn +1, 7+ letters earn +2, each <b>J Q X Z</b> earns +1. You choose which sack to refill (max 6 per sack).</li>
+          <li><b>Harvest 4:</b> the E-sack is spoiled — no E-words. <b>Harvest 5</b> is dry: length pays nothing, rares still pay.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Win &amp; lose</h3>
+        <ul>
+          <li><b>Win:</b> plant the quota in all 6 harvests — 4, 5, 5, 6, 6, 7 rows. Restock +1 per sack after harvests 2 and 4.</li>
+          <li><b>Lose:</b> famine (all sacks empty) or sunset — every plant attempt moves the sun 1 step; you get quota + 5 steps.</li>
+          <li><b>Score:</b> 3→3, 4→5, 5→8, 6→12, 7→17, 8+→23; rare consonant +3; every 3rd plant in a row ×2 (rain streak).</li>
+        </ul>
+        <h3>Controls</h3>
+        <p>Tap tiles and sacks, or type letters. <b>Enter</b> plants, <b>Backspace</b> deletes, <b>Esc</b> clears. Earned seed: tap a sack or press <b>A E I O U</b>.</p>
+      </div>
+    </div>
+    <button id="start-btn" type="button">Start planting</button>
+  </div>
+</div>
+
+<div id="end-screen" class="overlay" hidden>
+  <div class="panel" id="end-panel">
+    <h2 id="end-title">The store is saved!</h2>
+    <p id="end-line"></p>
+    <div id="end-stats"></div>
+    <button id="again-btn" type="button">Play again</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
