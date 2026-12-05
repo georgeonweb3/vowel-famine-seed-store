@@ -1,7 +1,7 @@
 // render.js — paints Vowel Famine's store from store state: the five seed sacks with
 // live spend ticks, the consonant rack, the draft word with its cost preview, the
 // planted field, the sun arc, and the how-to-play / end overlays. No rules live here.
-import { VOWELS, RARE_CONSONANTS, SACK_CAP } from './config.js';
+import { VOWELS, RARE_CONSONANTS, SACK_CAP, rarePrice } from './config.js';
 import { currentHarvest, sunLeft, sunTotal, preview, draftWord } from './store.js';
 
 const el = (id) => document.getElementById(id);
@@ -47,6 +47,40 @@ function renderPurse(state, p, view) {
     banner.textContent = `Earned seed! Tap a sack to refill it — ${state.pendingEarn} to place (keys A E I O U work too).`;
   } else {
     banner.hidden = true;
+  }
+}
+
+function renderMarket(state) {
+  let board = el('market-board');
+  if (!board) {
+    board = document.createElement('section');
+    board.id = 'market-board';
+    board.setAttribute('aria-label', 'Market day rare prices');
+    el('purse-row').after(board);
+  }
+  const harvest = currentHarvest(state);
+  board.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'market-label';
+  label.textContent = 'MARKET DAY — rare prices';
+  board.appendChild(label);
+  for (const ch of RARE_CONSONANTS) {
+    const tile = document.createElement('div');
+    tile.className = 'market-tile' + (ch === harvest.demand ? ' demand' : '');
+    const letter = document.createElement('span');
+    letter.className = 'market-letter';
+    letter.textContent = ch;
+    const price = document.createElement('span');
+    price.className = 'market-price';
+    price.textContent = `pays ${rarePrice(ch, harvest)} seed`;
+    tile.append(letter, price);
+    if (ch === harvest.demand) {
+      const tag = document.createElement('span');
+      tag.className = 'market-tag';
+      tag.textContent = 'IN DEMAND';
+      tile.appendChild(tag);
+    }
+    board.appendChild(tile);
   }
 }
 
@@ -115,10 +149,11 @@ function renderDraft(state, p, view) {
   if (p.word.length >= 3 && /[AEIOU]/.test(p.word)) {
     const spends = VOWELS.filter((v) => p.cost[v] > 0).map((v) => `${v}×${p.cost[v]}`).join(' ');
     if (p.canPlant) {
+      const demand = currentHarvest(state).demand;
       const earnText = p.earn > 0
-        ? `Earns back: +${p.earn} seed`
+        ? `Earns back: +${p.earn} seed${p.demandHit ? ` (${demand} in demand: pays 2)` : ''}`
         : currentHarvest(state).dry
-          ? 'Earns back: 0 — dry season! Only J Q X Z pay'
+          ? `Earns back: 0 — dry season! Only J Q X Z pay — ${demand} pays 2`
           : 'Earns back: 0 — plant 5+ letters or J Q X Z to earn';
       pv.innerHTML = `<span class="pv-spend">Spends: ${spends}</span> &middot; <span class="pv-earn">${earnText}</span> &middot; <span class="pv-score">Scores: ${p.points}${p.rain ? ' (rain ×2)' : ''}</span>`;
     } else {
@@ -140,7 +175,9 @@ function renderRack(state) {
     btn.textContent = tile.letter;
     btn.dataset.idx = String(i);
     btn.disabled = tile.used || state.phase !== 'play';
-    btn.title = RARE_CONSONANTS.includes(tile.letter) ? 'Rare consonant: +3 points, +1 seed back' : 'Consonant tile';
+    btn.title = RARE_CONSONANTS.includes(tile.letter)
+      ? `Rare consonant: +3 points, +${rarePrice(tile.letter, currentHarvest(state))} seed back${tile.letter === currentHarvest(state).demand ? ' (in demand)' : ''}`
+      : 'Consonant tile';
     rack.appendChild(btn);
   });
 }
@@ -216,6 +253,7 @@ export function render(state, view = { tickSacks: {}, shake: false, showHowto: f
   renderSun(state);
   renderField(state);
   renderPurse(state, p, view);
+  renderMarket(state);
   renderDraft(state, p, view);
   renderRack(state);
   renderControls(state);

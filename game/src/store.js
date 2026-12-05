@@ -202,7 +202,8 @@ export function preview(state) {
   const word = draftWord(state);
   const cost = vowelCost(word);
   const short = scarcestShortfall(state, cost);
-  const earn = word.length >= MIN_WORD ? earnForWord(word, currentHarvest(state).dry) : 0;
+  const earn = word.length >= MIN_WORD ? earnForWord(word, currentHarvest(state)) : 0;
+  const demandHit = word.includes(currentHarvest(state).demand);
   const { points, rain } = pointsFor(state, word);
   let hint = '';
   let canPlant = false;
@@ -224,7 +225,7 @@ export function preview(state) {
     canPlant = true;
     hint = `Ready to plant! ${word} scores ${points}${rain ? ' (rain streak ×2)' : ''}.`;
   }
-  return { word, cost, short, earn, points, rain, hint, canPlant };
+  return { word, cost, short, earn, points, rain, hint, canPlant, demandHit };
 }
 
 function refuse(state, reason) {
@@ -271,7 +272,7 @@ function finishPlant(state, usedIdx) {
       state.message = { text: `${note} Careful: the ${currentHarvest(state).banned}-sack is spoiled — no ${currentHarvest(state).banned}-words!`, kind: 'bad' };
     }
     if (currentHarvest(state).dry) {
-      state.message = { text: `${note} Dry season: word length earns nothing — only J Q X Z pay.`, kind: 'bad' };
+      state.message = { text: `${note} Dry season: word length earns nothing — only J Q X Z pay — ${currentHarvest(state).demand} is in demand and pays 2.`, kind: 'bad' };
     }
     return;
   }
@@ -383,7 +384,7 @@ export function plantWord(state, word) {
 export function findBestWord(state) {
   const counts = rackCounts(state);
   const banned = currentHarvest(state).banned;
-  const dry = currentHarvest(state).dry;
+  const harvest = currentHarvest(state);
   const planted = new Set(state.planted.map((p) => p.word));
   let best = null;
   let bestScore = -Infinity;
@@ -394,7 +395,7 @@ export function findBestWord(state) {
     if (planted.has(w)) continue;
     if (!metaFits(m, counts)) continue;
     if (VOWELS.some((v) => m.cost[v] > state.purse[v])) continue;
-    const earn = earnForWord(w, dry);
+    const earn = earnForWord(w, harvest);
     const score = (earn - m.spend) * 10 + w.length + m.rares * 4 + lengthPoints(w.length) * 0.1;
     if (score > bestScore || (score === bestScore && best && w < best)) {
       bestScore = score;
