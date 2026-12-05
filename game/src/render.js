@@ -114,12 +114,16 @@ function renderDraft(state, p, view) {
   const pv = el('draft-preview');
   if (p.word.length >= 3 && /[AEIOU]/.test(p.word)) {
     const spends = VOWELS.filter((v) => p.cost[v] > 0).map((v) => `${v}×${p.cost[v]}`).join(' ');
-    const earnText = p.earn > 0
-      ? `Earns back: +${p.earn} seed`
-      : currentHarvest(state).dry
-        ? 'Earns back: 0 — dry season! Only J Q X Z pay'
-        : 'Earns back: 0 — plant 5+ letters or J Q X Z to earn';
-    pv.innerHTML = `<span class="pv-spend">Spends: ${spends}</span> &middot; <span class="pv-earn">${earnText}</span> &middot; <span class="pv-score">Scores: ${p.points}${p.rain ? ' (rain ×2)' : ''}</span>`;
+    if (p.canPlant) {
+      const earnText = p.earn > 0
+        ? `Earns back: +${p.earn} seed`
+        : currentHarvest(state).dry
+          ? 'Earns back: 0 — dry season! Only J Q X Z pay'
+          : 'Earns back: 0 — plant 5+ letters or J Q X Z to earn';
+      pv.innerHTML = `<span class="pv-spend">Spends: ${spends}</span> &middot; <span class="pv-earn">${earnText}</span> &middot; <span class="pv-score">Scores: ${p.points}${p.rain ? ' (rain ×2)' : ''}</span>`;
+    } else {
+      pv.innerHTML = `<span class="pv-spend">Would spend: ${spends}</span> &middot; <span class="pv-refuse">Refused: ${p.hint}</span>`;
+    }
   } else {
     pv.innerHTML = '';
   }

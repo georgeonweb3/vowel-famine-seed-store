@@ -97,6 +97,7 @@ body {
 #draft-preview .pv-spend { color: #ff9a8a; }
 #draft-preview .pv-earn { color: #8fe3a0; }
 #draft-preview .pv-score { color: #ffd97a; }
+#draft-preview .pv-refuse { color: #ff8a7a; }
 #draft-row.shake { animation: shake 0.4s; }
 @keyframes shake { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }
 
