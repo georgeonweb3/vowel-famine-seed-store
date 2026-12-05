@@ -6,14 +6,15 @@ export const START_PURSE = { A: 3, E: 4, I: 3, O: 3, U: 2 };
 export const RACK_SIZE = 10;
 export const REDRAW_AFTER_PLANT = 3;
 export const MIN_WORD = 3;
-// Six harvests: rows to plant, the spoiled (banned) vowel, and whether length still pays.
+// Six harvests: rows to plant, the spoiled (banned) vowel, whether length still pays,
+// and the market-day demand rare (pays 2 seed instead of 1 that harvest).
 export const HARVESTS = [
-  { quota: 4, banned: null, dry: false, name: 'First Rains' },
-  { quota: 5, banned: null, dry: false, name: 'Market Week' },
-  { quota: 5, banned: null, dry: false, name: 'Long Sun' },
-  { quota: 6, banned: 'E', dry: false, name: 'The Spoiled Sack' },
-  { quota: 6, banned: null, dry: true, name: 'Dry Season' },
-  { quota: 7, banned: null, dry: false, name: 'Last Harvest' },
+  { quota: 4, banned: null, dry: false, name: 'First Rains', demand: 'J' },
+  { quota: 5, banned: null, dry: false, name: 'Market Week', demand: 'Q' },
+  { quota: 5, banned: null, dry: false, name: 'Long Sun', demand: 'X' },
+  { quota: 6, banned: 'E', dry: false, name: 'The Spoiled Sack', demand: 'Z' },
+  { quota: 6, banned: null, dry: true, name: 'Dry Season', demand: 'J' },
+  { quota: 7, banned: null, dry: false, name: 'Last Harvest', demand: 'Q' },
 ];
 export const RESTOCK_AFTER = [2, 4]; // harvest numbers after which the market restocks +1 each sack
 export const SUN_BONUS = 5; // sun steps per harvest = quota + SUN_BONUS
@@ -29,12 +30,15 @@ export const CONSONANT_WEIGHTS = {
 export function lengthPoints(len) {
   return LENGTH_POINTS[Math.min(len, 8)] ?? 23;
 }
-export function earnForWord(word, dry) {
+export function rarePrice(ch, harvest) {
+  return ch === harvest.demand ? 2 : 1;
+}
+export function earnForWord(word, harvest) {
   let earn = 0;
-  if (!dry) {
+  if (!harvest.dry) {
     if (word.length >= 7) earn += 2;
     else if (word.length >= 5) earn += 1;
   }
-  for (const ch of word) if (RARE_CONSONANTS.includes(ch)) earn += 1;
+  for (const ch of word) if (RARE_CONSONANTS.includes(ch)) earn += rarePrice(ch, harvest);
   return earn;
 }
